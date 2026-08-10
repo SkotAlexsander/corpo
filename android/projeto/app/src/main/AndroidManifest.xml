@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- POST_NOTIFICATIONS: obrigatoria a partir do Android 13 para o app
+         conseguir mostrar qualquer aviso. E o motivo de este APK existir:
+         o WebView NAO tem a Notification API da web, entao a notificacao
+         tem de ser nativa.
+
+         RECEIVE_BOOT_COMPLETED: sem ela, reiniciar o celular apaga todo
+         alarme agendado e os lembretes somem em silencio.
+
+         Sobre INTERNET: ela existe a partir da 1.3, e SO para o leitor de
+         codigo de barras (ver abaixo). Todo o resto do app roda de dentro
+         do pacote e nao faz requisicao nenhuma. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- Isencao de bateria: sem ela, fabricante agressivo (Xiaomi, Samsung
+         com otimizacao ligada) mata o app e engole os lembretes. E o maior
+         risco real de o alarme falhar. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <!-- ATENCAO: estas duas sao a UNICA porta de saida do app, e existem so
+         para o leitor de codigo de barras consultar a Open Food Facts.
+         Todo o resto continua rodando de dentro do pacote. Enquanto o
+         usuario nao ligar o leitor, nenhuma requisicao acontece. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
+    <application
+        android:label="Prato"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:theme="@style/TemaPrato"
+        android:hardwareAccelerated="true"
+        android:allowBackup="true"
+        android:usesCleartextTraffic="false">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Dispara o aviso na hora marcada, com o app fechado. -->
+        <receiver
+            android:name=".ReceptorAlarme"
+            android:exported="false" />
+
+        <!-- Recebe o toque em "Bebi" / "Agora nao" / "Treinei". Resolve a
+             notificacao SEM abrir o app: anota numa fila que a pagina drena
+             na proxima abertura, com o carimbo de hora do toque. -->
+        <receiver
+            android:name=".ReceptorResposta"
+            android:exported="false" />
+
+        <!-- Reagenda tudo depois de o celular reiniciar. -->
+        <receiver
+            android:name=".ReceptorBoot"
+            android:exported="true"
+            android:enabled="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+    </application>
+</manifest>

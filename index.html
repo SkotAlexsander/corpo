@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prato — alimentação e água</title>
+<meta name="description" content="Anote o que você come e bebe, defina metas do dia ou da semana e veja quanto falta para bater.">
+<meta name="theme-color" content="#0b1220">
+<meta name="color-scheme" content="dark light">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Prato">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- O fundo vivo: nível de água que sobe conforme o dia. Puramente decorativo. -->
+<canvas id="fundo" aria-hidden="true"></canvas>
+<div id="brilho" aria-hidden="true"></div>
+
+<header class="topo">
+  <div class="marca">
+    <span class="marca-icone" aria-hidden="true">🍽️</span>
+    <span class="marca-nome">Prato</span>
+  </div>
+  <div class="topo-acoes">
+    <span id="chip-sequencia" class="chip-sequencia" hidden></span>
+    <button id="btn-tema" class="botao-icone" type="button" aria-label="Alternar tema claro e escuro" title="Tema">
+      <span id="btn-tema-icone" aria-hidden="true">☀️</span>
+    </button>
+  </div>
+</header>
+
+<main id="conteudo">
+
+  <!-- ═══════════════════════ HOJE ═══════════════════════ -->
+  <section id="tela-hoje" class="tela ativa" role="tabpanel" aria-labelledby="aba-hoje">
+
+    <div class="barra-data">
+      <button id="dia-anterior" class="botao-icone" type="button" aria-label="Dia anterior">‹</button>
+      <button id="rotulo-data" class="rotulo-data" type="button" aria-label="Voltar para hoje">
+        <span id="texto-data">hoje</span>
+      </button>
+      <button id="dia-seguinte" class="botao-icone" type="button" aria-label="Próximo dia">›</button>
+      <div class="alternador" role="group" aria-label="Período">
+        <button id="escopo-dia" class="alt-op ativo" type="button" aria-pressed="true">Dia</button>
+        <button id="escopo-semana" class="alt-op" type="button" aria-pressed="false">Semana</button>
+      </div>
+    </div>
+
+    <!-- Água -->
+    <section class="cartao cartao-agua" aria-labelledby="titulo-agua">
+      <div class="cartao-cabeca">
+        <h2 id="titulo-agua"><span aria-hidden="true">💧</span> Água
+          <button id="ajuda-agua" class="ajuda" type="button" aria-label="Como a água funciona"><span aria-hidden="true">?</span></button>
+        </h2>
+        <span id="agua-resumo" class="cartao-valor">—</span>
+      </div>
+
+      <div id="garrafas" class="garrafas" role="img" aria-label="Progresso em garrafas"></div>
+
+      <p id="agua-detalhe" class="detalhe">—</p>
+
+      <div id="plano-goles" class="plano-goles" hidden>
+        <div class="plano-cabeca">
+          <span id="plano-resumo" class="detalhe destaque">—</span>
+        </div>
+        <div id="plano-linha" class="plano-linha"></div>
+        <div class="acoes-rapidas" style="margin-top:10px">
+          <button id="gole-bebi" class="botao botao-primario botao-pequeno" type="button">✓ bebi este copo</button>
+          <button id="gole-pulei" class="botao botao-pequeno" type="button">agora não</button>
+        </div>
+      </div>
+
+      <div class="acoes-rapidas">
+        <button id="agua-garrafa" class="botao botao-primario" type="button">+ garrafa</button>
+        <button id="agua-copo" class="botao" type="button">+ copo 200&nbsp;ml</button>
+        <button id="agua-outro" class="botao" type="button">outro…</button>
+        <button id="agua-desfazer" class="botao botao-fantasma" type="button" hidden>desfazer</button>
+      </div>
+    </section>
+
+    <!-- Calorias e macros -->
+    <section class="cartao cartao-macros" aria-labelledby="titulo-energia">
+      <h2 id="titulo-energia" class="oculto-visual">Calorias e macronutrientes</h2>
+      <div class="macros-grade">
+        <div class="anel-caixa">
+          <svg class="anel" viewBox="0 0 120 120" role="img" aria-labelledby="anel-desc">
+            <title id="anel-desc">Progresso das calorias</title>
+            <circle class="anel-trilho" cx="60" cy="60" r="52"></circle>
+            <circle id="anel-arco" class="anel-arco" cx="60" cy="60" r="52"></circle>
+          </svg>
+          <div class="anel-centro">
+            <strong id="kcal-valor">0</strong>
+            <span id="kcal-alvo" class="anel-sub">kcal</span>
+          </div>
+        </div>
+        <div id="barras-macro" class="barras"></div>
+      </div>
+      <p id="kcal-detalhe" class="detalhe">—</p>
+    </section>
+
+    <!-- Treino de hoje (resumo) -->
+    <section id="cartao-treino-hoje" class="cartao cartao-treino-resumo" aria-labelledby="titulo-treino-hoje" hidden>
+      <div class="cartao-cabeca">
+        <h2 id="titulo-treino-hoje"><span aria-hidden="true">💪</span> Treino de hoje</h2>
+        <span id="treino-hoje-chip" class="chip-sessao">—</span>
+      </div>
+      <p id="treino-hoje-texto" class="detalhe destaque">—</p>
+      <div class="acoes-rapidas" style="margin-top:10px">
+        <button id="treino-hoje-abrir" class="botao botao-pequeno botao-primario" type="button">abrir a ficha</button>
+        <button id="treino-hoje-feito" class="botao botao-pequeno" type="button">marcar como feito</button>
+      </div>
+    </section>
+
+    <!-- Peso corporal -->
+    <section id="cartao-peso" class="cartao" aria-labelledby="titulo-peso">
+      <div class="cartao-cabeca">
+        <h2 id="titulo-peso"><span aria-hidden="true">⚖️</span> Peso</h2>
+        <span id="peso-valor" class="cartao-valor">—</span>
+      </div>
+      <div id="peso-grafico" class="faisca" role="img" aria-label="Evolução do peso"></div>
+      <p id="peso-tendencia" class="detalhe">—</p>
+      <div class="acoes-rapidas" style="margin-top:10px">
+        <button id="peso-anotar" class="botao botao-pequeno botao-primario" type="button">anotar meu peso</button>
+      </div>
+    </section>
+
+    <!-- Metas personalizadas -->
+    <section id="cartao-personalizadas" class="cartao" aria-labelledby="titulo-pers" hidden>
+      <div class="cartao-cabeca">
+        <h2 id="titulo-pers"><span aria-hidden="true">⭐</span> Minhas metas</h2>
+      </div>
+      <div id="lista-personalizadas" class="barras"></div>
+    </section>
+
+    <!-- Semana -->
+    <section id="cartao-semana" class="cartao" aria-labelledby="titulo-semana" hidden>
+      <div class="cartao-cabeca">
+        <h2 id="titulo-semana"><span aria-hidden="true">📅</span> Os 7 dias</h2>
+      </div>
+      <div id="grade-semana" class="grade-semana"></div>
+    </section>
+
+    <!-- Refeições -->
+    <section class="cartao" aria-labelledby="titulo-refeicoes">
+      <div class="cartao-cabeca">
+        <h2 id="titulo-refeicoes"><span aria-hidden="true">📋</span> O que entrou</h2>
+        <button id="ir-registrar" class="botao botao-pequeno botao-primario" type="button">+ registrar</button>
+      </div>
+      <div id="lista-refeicoes" class="refeicoes"></div>
+      <div class="acoes-rapidas" style="margin-top:12px">
+        <button id="copiar-ontem" class="botao botao-pequeno" type="button">copiar o dia anterior</button>
+        <button id="salvar-combo" class="botao botao-pequeno" type="button" hidden>salvar como refeição</button>
+      </div>
+    </section>
+
+  </section>
+
+  <!-- ═══════════════════════ REGISTRAR ═══════════════════════ -->
+  <section id="tela-registrar" class="tela" role="tabpanel" aria-labelledby="aba-registrar">
+
+    <div class="busca-caixa">
+      <label for="busca" class="oculto-visual">Buscar alimento</label>
+      <input id="busca" type="search" placeholder="arroz, ovo, whey, banana…" autocomplete="off"
+             enterkeyhint="search" spellcheck="false">
+      <button id="limpar-busca" class="botao-icone limpar" type="button" aria-label="Limpar busca" hidden>×</button>
+    </div>
+
+    <div class="alternador alternador-largo" role="group" aria-label="Filtro de alimentos">
+      <button id="filtro-todos" class="alt-op ativo" type="button" aria-pressed="true">Todos</button>
+      <button id="filtro-recentes" class="alt-op" type="button" aria-pressed="false">Recentes</button>
+      <button id="filtro-meus" class="alt-op" type="button" aria-pressed="false">Meus</button>
+    </div>
+
+    <section id="cartao-combos" class="cartao" style="margin-bottom:13px" hidden>
+      <div class="cartao-cabeca">
+        <h2><span aria-hidden="true">⚡</span> Num toque</h2>
+        <button id="combos-editar" class="botao botao-pequeno botao-fantasma" type="button" hidden>editar</button>
+      </div>
+      <div id="lista-combos" class="fichas" style="margin:0"></div>
+      <p id="combos-dica" class="detalhe" style="margin-top:8px" hidden>Toque numa refeição para apagá-la.</p>
+    </section>
+
+    <div id="resultados" class="resultados"></div>
+
+    <button id="novo-alimento" class="botao botao-bloco" type="button">＋ cadastrar um alimento meu</button>
+    <button id="nova-receita" class="botao botao-bloco" type="button">🥣 montar uma receita (vários ingredientes viram um item)</button>
+    <button id="ler-codigo" class="botao botao-bloco" type="button" hidden>📷 ler o código de barras do rótulo</button>
+
+    <p class="rodape-nota">
+      Valores aproximados por 100&nbsp;g/ml, de referências públicas de composição.
+      Marca, corte e ponto de cozimento mudam o número — use como tendência, não como prescrição.
+    </p>
+  </section>
+
+  <!-- ═══════════════════════ TREINO ═══════════════════════ -->
+  <section id="tela-treino" class="tela" role="tabpanel" aria-labelledby="aba-treino">
+
+    <!-- Sem plano montado -->
+    <section id="treino-vazio" class="cartao">
+      <div class="vazio">
+        <span class="vazio-icone" aria-hidden="true">💪</span>
+        <strong style="display:block;font-size:1.05rem;color:var(--texto);margin-bottom:6px">Monte o treino do mês</strong>
+        Escolha uma divisão pronta (ABC, Push/Pull/Legs, corpo inteiro…), diga em que dias
+        você treina, e o app decide sozinho qual é o treino de cada dia — hoje, amanhã e no
+        mês que vem.
+      </div>
+      <button id="montar-treino" class="botao botao-primario botao-bloco" type="button">montar meu treino</button>
+    </section>
+
+    <!-- Com plano -->
+    <div id="treino-ativo" hidden>
+
+      <section class="cartao cartao-sessao" aria-labelledby="titulo-sessao">
+        <div class="cartao-cabeca">
+          <h2 id="titulo-sessao"><span aria-hidden="true">📅</span> <span id="treino-data">hoje</span></h2>
+          <span id="treino-chip" class="chip-sessao">—</span>
+        </div>
+
+        <div id="treino-descanso" class="vazio" hidden>
+          <span class="vazio-icone" aria-hidden="true">🛌</span>
+          <strong id="descanso-titulo" style="display:block;color:var(--texto);margin-bottom:4px">Hoje é descanso</strong>
+          <span id="descanso-proximo">—</span>
+        </div>
+
+        <div id="treino-conteudo">
+          <h3 id="sessao-nome" class="sessao-nome">—</h3>
+          <p id="sessao-grupos" class="detalhe"></p>
+          <div id="lista-exercicios" class="exercicios"></div>
+          <div class="acoes-rapidas" style="margin-top:14px">
+            <button id="marcar-treino" class="botao botao-primario" type="button">marcar como feito</button>
+            <button id="desmarcar-treino" class="botao botao-fantasma" type="button" hidden>desfazer</button>
+            <button id="trocar-sessao" class="botao" type="button">trocar treino de hoje</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="cartao" aria-labelledby="titulo-adesao">
+        <div class="cartao-cabeca">
+          <h2 id="titulo-adesao"><span aria-hidden="true">📈</span> Como está o mês</h2>
+          <span id="treino-mes-rotulo" class="cartao-valor">—</span>
+        </div>
+        <div class="placares">
+          <div class="placar"><strong id="placar-semana">0/0</strong><span>esta semana</span></div>
+          <div class="placar"><strong id="placar-mes">0/0</strong><span>no mês</span></div>
+          <div class="placar"><strong id="placar-seq-treino">0</strong><span>seguidos</span></div>
+        </div>
+        <div id="barra-adesao" class="barras" style="margin-top:14px"></div>
+      </section>
+
+      <section class="cartao" aria-labelledby="titulo-calendario">
+        <div class="cartao-cabeca">
+          <h2 id="titulo-calendario"><span aria-hidden="true">🗓️</span> O mês inteiro</h2>
+          <div class="alternador">
+            <button id="mes-anterior" class="alt-op" type="button" aria-label="Mês anterior">‹</button>
+            <button id="mes-seguinte" class="alt-op" type="button" aria-label="Próximo mês">›</button>
+          </div>
+        </div>
+        <div class="calendario-cabeca" aria-hidden="true">
+          <span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span><span>dom</span>
+        </div>
+        <div id="calendario" class="calendario"></div>
+        <div class="legenda">
+          <span><i class="pt pt-feito"></i> feito</span>
+          <span><i class="pt pt-previsto"></i> previsto</span>
+          <span><i class="pt pt-perdido"></i> perdido</span>
+          <span><i class="pt pt-descanso"></i> descanso</span>
+        </div>
+      </section>
+
+      <section class="cartao" aria-labelledby="titulo-plano">
+        <div class="cartao-cabeca">
+          <h2 id="titulo-plano"><span aria-hidden="true">📋</span> Meu plano
+          <button id="ajuda-treino" class="ajuda" type="button" aria-label="Como o treino funciona"><span aria-hidden="true">?</span></button>
+        </h2>
+          <span id="plano-nome" class="cartao-valor">—</span>
+        </div>
+        <p id="plano-resumo" class="detalhe"></p>
+
+        <label class="campo campo-largo" style="margin-top:12px"><span>Dias que eu treino</span>
+          <span id="dias-semana" class="fichas" style="margin:0"></span></label>
+
+        <div class="campos" style="margin-top:12px">
+          <label class="campo"><span>Objetivo</span>
+            <select id="treino-objetivo">
+              <option value="forca">Força</option>
+              <option value="hipertrofia">Hipertrofia</option>
+              <option value="resistencia">Resistência</option>
+            </select></label>
+          <label class="campo"><span>Horário do treino</span>
+            <span class="campo-entrada"><input id="treino-horario" type="time"></span></label>
+        </div>
+        <p id="objetivo-nota" class="detalhe" style="margin-top:8px"></p>
+
+        <div class="acoes-rapidas acoes-espalhadas" style="margin-top:14px">
+          <button id="trocar-divisao" class="botao" type="button">trocar a divisão</button>
+          <button id="apagar-plano" class="botao botao-perigo" type="button">apagar o plano</button>
+        </div>
+      </section>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════════════ METAS ═══════════════════════ -->
+  <section id="tela-metas" class="tela" role="tabpanel" aria-labelledby="aba-metas">
+
+    <section class="cartao" aria-labelledby="titulo-quem" data-recolhivel data-aberta>
+      <div class="cartao-cabeca">
+        <h2 id="titulo-quem"><span aria-hidden="true">👤</span> Como te chamar</h2>
+      </div>
+      <label class="campo campo-largo"><span>Seu nome</span>
+        <input id="perfil-nome" type="text" placeholder="Bruno" autocomplete="given-name" maxlength="40"></label>
+      <p id="previa-nome" class="detalhe destaque" style="margin-top:10px">—</p>
+    </section>
+
+    <section class="cartao" aria-labelledby="titulo-periodo" data-recolhivel data-aberta>
+      <div class="cartao-cabeca">
+        <h2 id="titulo-periodo"><span aria-hidden="true">🎯</span> Minhas metas
+          <button id="ajuda-metas" class="ajuda" type="button" aria-label="Como as metas funcionam"><span aria-hidden="true">?</span></button>
+        </h2>
+      </div>
+      <p class="detalhe">Os números abaixo valem por <strong id="periodo-palavra">dia</strong>.</p>
+      <div class="alternador alternador-largo" role="group" aria-label="Período da meta">
+        <button id="periodo-dia" class="alt-op ativo" type="button" aria-pressed="true">Meta do dia</button>
+        <button id="periodo-semana" class="alt-op" type="button" aria-pressed="false">Meta da semana</button>
+      </div>
+
+      <div class="campos">
+        <label class="campo"><span>🔥 Calorias</span>
+          <span class="campo-entrada"><input id="meta-kcal" type="number" inputmode="decimal" min="0" step="10"><em>kcal</em></span></label>
+        <label class="campo"><span>🥩 Proteína</span>
+          <span class="campo-entrada"><input id="meta-prot" type="number" inputmode="decimal" min="0" step="1"><em>g</em></span></label>
+        <label class="campo"><span>🍚 Carboidrato</span>
+          <span class="campo-entrada"><input id="meta-carb" type="number" inputmode="decimal" min="0" step="1"><em>g</em></span></label>
+        <label class="campo"><span>🥑 Gordura</span>
+          <span class="campo-entrada"><input id="meta-gord" type="number" inputmode="decimal" min="0" step="1"><em>g</em></span></label>
+        <label class="campo"><span>💧 Água</span>
+          <span class="campo-entrada"><input id="meta-agua" type="number" inputmode="decimal" min="0" step="100"><em>ml</em></span></label>
+      </div>
+      <p class="detalhe">Deixe em <strong>0</strong> para desligar uma meta — ela some do painel.</p>
+
+      <label class="campo campo-largo"><span>🔥 Meta que conta a sequência</span>
+        <select id="meta-principal">
+          <option value="agua">Água</option>
+          <option value="kcal">Calorias</option>
+          <option value="prot">Proteína</option>
+          <option value="carb">Carboidrato</option>
+          <option value="gord">Gordura</option>
+        </select>
+      </label>
+    </section>
+
+    <section class="cartao" aria-labelledby="titulo-garrafa" data-recolhivel>
+      <div class="cartao-cabeca">
+        <h2 id="titulo-garrafa"><span aria-hidden="true">🍶</span> Minha garrafa</h2>
+      </div>
+      <p class="detalhe">Quantos ml cabem nela. É com isso que o app calcula quantas garrafas fecham o seu dia.</p>
+      <div id="presets-garrafa" class="fichas"></div>
+      <label class="campo campo-largo"><span>Tamanho</span>
+        <span class="campo-entrada"><input id="garrafa-ml" type="number" inputmode="numeric" min="50" max="5000" step="50"><em>ml</em></span></label>
+      <p id="garrafa-conta" class="detalhe destaque">—</p>
+    </section>
+
+    <section class="cartao" aria-labelledby="titulo-lembrete" data-recolhivel>
+      <div class="cartao-cabeca">
+        <h2 id="titulo-lembrete"><span aria-hidden="true">🔔</span> Lembrete de beber</h2>
+        <label class="interruptor">
+          <input id="lembrete-ativo" type="checkbox">
+          <span class="interruptor-trilho" aria-hidden="true"></span>
+          <span class="oculto-visual">Ativar lembrete</span>
+        </label>
+      </div>
+      <div id="lembrete-config" class="campos">
+        <label class="campo"><span>A cada</span>
+          <span class="campo-entrada"><input id="lembrete-intervalo" type="number" inputmode="numeric" min="5" max="600" step="5"><em>min</em></span></label>
+        <label class="campo"><span>Das</span>
+          <span class="campo-entrada"><input id="lembrete-inicio" type="time"></span></label>
+        <label class="campo"><span>Até</span>
+          <span class="campo-entrada"><input id="lembrete-fim" type="time"></span></label>
+        <label class="campo campo-linha"><span>Som junto</span>
+          <span class="interruptor">
+            <input id="lembrete-som" type="checkbox">
+            <span class="interruptor-trilho" aria-hidden="true"></span>
+          </span></label>
+      </div>
+      <p id="lembrete-estado" class="detalhe">—</p>
+      <div class="acoes-rapidas">
+        <button id="lembrete-testar" class="botao" type="button">testar agora</button>
+      </div>
+      <p class="rodape-nota">
+        O aviso chega com o app aberto ou recém-fechado. Se o celular ficar dias sem abrir
+        o Prato, o sistema pode suspender o agendamento — é limite do navegador, não do app.
+      </p>
+    </section>
+
+    <section class="cartao" aria-labelledby="titulo-lembrete-treino" data-recolhivel>
+      <div class="cartao-cabeca">
+        <h2 id="titulo-lembrete-treino"><span aria-hidden="true">💪</span> Lembrete de treinar</h2>
+        <label class="interruptor">
+          <input id="treino-lembrete-ativo" type="checkbox">
+          <span class="interruptor-trilho" aria-hidden="true"></span>
+          <span class="oculto-visual">Ativar lembrete de treino</span>
+        </label>
+      </div>
+      <p class="detalhe">
+        Só nos dias em que você treina, e só se ainda não tiver marcado como feito. Dia de
+        descanso não recebe aviso.
+      </p>
+      <div id="treino-lembrete-config" class="campos" style="margin-top:12px">
+        <label class="campo"><span>Avisar com</span>
+          <span class="campo-entrada"><input id="treino-antecedencia" type="number" inputmode="numeric" min="0" max="720" step="15"><em>min antes</em></span></label>
+      </div>
+      <p id="treino-lembrete-estado" class="detalhe">—</p>
+      <div class="acoes-rapidas">
+        <button id="treino-lembrete-testar" class="botao" type="button">ver como fica</button>
+      </div>
+    </section>
+
+    <section class="cartao" aria-labelledby="titulo-calc" data-recolhivel>
+      <div class="cartao-cabeca">
+        <h2 id="titulo-calc"><span aria-hidden="true">🧮</span> Não sei meus números</h2>
+      </div>
+      <p class="detalhe">Preencha e o app sugere um ponto de partida. É estimativa, não prescrição.</p>
+      <div class="campos">
+        <label class="campo"><span>Peso</span>
+          <span class="campo-entrada"><input id="perfil-peso" type="number" inputmode="decimal" min="0" step="0.5"><em>kg</em></span></label>
+        <label class="campo"><span>Altura</span>
+          <span class="campo-entrada"><input id="perfil-altura" type="number" inputmode="numeric" min="0" step="1"><em>cm</em></span></label>
+        <label class="campo"><span>Idade</span>
+          <span class="campo-entrada"><input id="perfil-idade" type="number" inputmode="numeric" min="0" step="1"><em>anos</em></span></label>
+        <label class="campo"><span>Sexo</span>
+          <select id="perfil-sexo"><option value="m">Masculino</option><option value="f">Feminino</option></select></label>
+        <label class="campo campo-largo"><span>Rotina</span>
+          <select id="perfil-atividade">
+            <option value="sedentario">Sedentário — quase nada de exercício</option>
+            <option value="leve">Leve — 1 a 3 dias por semana</option>
+            <option value="moderado">Moderado — 3 a 5 dias</option>
+            <option value="intenso">Intenso — 6 a 7 dias</option>
+            <option value="atleta">Atleta — treino pesado, 2× por dia</option>
+          </select></label>
+        <label class="campo campo-largo"><span>Objetivo</span>
+          <select id="perfil-objetivo">
+            <option value="emagrecer">Emagrecer</option>
+            <option value="manter">Manter</option>
+            <option value="ganhar">Ganhar massa</option>
+          </select></label>
+        <label class="campo campo-largo"><span>Divisão dos macros</span>
+          <select id="perfil-preset">
+            <option value="equilibrado">Equilibrado — 25/45/30</option>
+            <option value="proteico">Proteico — 35/40/25</option>
+            <option value="lowcarb">Low carb — 35/20/45</option>
+          </select></label>
+      </div>
+      <p id="calc-resultado" class="detalhe destaque">—</p>
+      <button id="aplicar-sugestao" class="botao botao-primario botao-bloco" type="button">usar esses números</button>
+    </section>
+
+    <section class="cartao" aria-labelledby="titulo-minhas" data-recolhivel>
+      <div class="cartao-cabeca">
+        <h2 id="titulo-minhas"><span aria-hidden="true">⭐</span> Metas que eu criei</h2>
+      </div>
+      <p class="detalhe">Para o que a tabela não cobre: 5 porções de fruta, 2 cafés, 3 frutas vermelhas.</p>
+      <div id="lista-metas-pers" class="lista-simples"></div>
+      <button id="nova-meta-pers" class="botao botao-bloco" type="button">＋ criar uma meta minha</button>
+    </section>
+
+    <section class="cartao" aria-labelledby="titulo-ajustes" data-recolhivel>
+      <div class="cartao-cabeca">
+        <h2 id="titulo-ajustes"><span aria-hidden="true">⚙️</span> Aparência e dados</h2>
+      </div>
+      <div class="acoes-rapidas" style="margin-bottom:14px">
+        <button id="ver-apresentacao" class="botao botao-pequeno" type="button">rever a apresentação</button>
+      </div>
+      <label class="campo campo-linha"><span>Backup automático a cada 7 dias</span>
+        <span class="interruptor">
+          <input id="ajuste-backup" type="checkbox">
+          <span class="interruptor-trilho" aria-hidden="true"></span>
+        </span></label>
+      <label class="campo campo-linha"><span>Fundo animado</span>
+        <span class="interruptor">
+          <input id="ajuste-fundo" type="checkbox">
+          <span class="interruptor-trilho" aria-hidden="true"></span>
+        </span></label>
+      <div class="acoes-rapidas acoes-espalhadas">
+        <button id="exportar" class="botao" type="button">exportar meus dados</button>
+        <button id="importar" class="botao" type="button">importar</button>
+        <button id="apagar-tudo" class="botao botao-perigo" type="button">apagar tudo</button>
+      </div>
+      <input id="arquivo-importar" type="file" accept="application/json,.json" hidden>
+      <p class="rodape-nota">
+        Tudo fica só neste aparelho, no armazenamento do navegador. Nada sai daqui, e
+        limpar os dados do site apaga o histórico — exporte de vez em quando.
+      </p>
+    </section>
+
+  </section>
+
+  <!-- ═══════════════════════ CONQUISTAS ═══════════════════════ -->
+  <section id="tela-conquistas" class="tela" role="tabpanel" aria-labelledby="aba-conquistas">
+
+    <!-- RELATÓRIO -->
+    <div class="barra-data">
+      <button id="rel-anterior" class="botao-icone" type="button" aria-label="Período anterior">‹</button>
+      <button id="rel-rotulo" class="rotulo-data" type="button" aria-label="Voltar para o período atual">—</button>
+      <button id="rel-seguinte" class="botao-icone" type="button" aria-label="Próximo período">›</button>
+      <div class="alternador" role="group" aria-label="Período do relatório">
+        <button id="rel-semana" class="alt-op" type="button" aria-pressed="false">Semana</button>
+        <button id="rel-mes" class="alt-op ativo" type="button" aria-pressed="true">Mês</button>
+      </div>
+    </div>
+
+    <section class="cartao" aria-labelledby="titulo-relatorio">
+      <div class="cartao-cabeca">
+        <h2 id="titulo-relatorio"><span aria-hidden="true">📊</span> Como foi</h2>
+        <span id="rel-cobertura" class="cartao-valor">—</span>
+      </div>
+      <div id="rel-numeros" class="rel-numeros"></div>
+      <div id="rel-comparacao" class="barras" style="margin-top:14px"></div>
+      <p id="rel-vazio" class="detalhe" hidden></p>
+    </section>
+
+    <section id="cartao-observacoes" class="cartao" aria-labelledby="titulo-obs" hidden>
+      <div class="cartao-cabeca">
+        <h2 id="titulo-obs"><span aria-hidden="true">🔎</span> O que o seu histórico mostra</h2>
+      </div>
+      <div id="lista-observacoes" class="lista-simples"></div>
+      <p class="rodape-nota">
+        São coincidências medidas no seu próprio registro, não conselhos. O app diz o que
+        aconteceu junto — nunca por quê.
+      </p>
+    </section>
+
+    <section class="cartao cartao-sequencia">
+      <div class="sequencia-grande">
+        <span class="sequencia-icone" aria-hidden="true">🔥</span>
+        <strong id="sequencia-numero">0</strong>
+        <span id="sequencia-texto" class="detalhe">dias seguidos</span>
+      </div>
+      <p id="sequencia-nota" class="detalhe">—</p>
+      <div class="placares">
+        <div class="placar"><strong id="placar-melhor">0</strong><span>melhor sequência</span></div>
+        <div class="placar"><strong id="placar-perfeitos">0</strong><span>dias perfeitos</span></div>
+        <div class="placar"><strong id="placar-dias">0</strong><span>dias registrados</span></div>
+      </div>
+    </section>
+
+    <section class="cartao">
+      <div class="cartao-cabeca">
+        <h2><span aria-hidden="true">🏅</span> Conquistas</h2>
+        <span id="conquistas-contador" class="cartao-valor">0/0</span>
+      </div>
+      <div id="grade-conquistas" class="grade-conquistas"></div>
+    </section>
+
+  </section>
+
+</main>
+
+<nav class="abas" role="tablist" aria-label="Seções">
+  <button id="aba-hoje" class="aba ativa" type="button" role="tab" aria-selected="true" data-tela="hoje">
+    <span class="aba-icone" aria-hidden="true">📊</span><span class="aba-nome">Hoje</span>
+  </button>
+  <button id="aba-registrar" class="aba" type="button" role="tab" aria-selected="false" data-tela="registrar">
+    <span class="aba-icone" aria-hidden="true">➕</span><span class="aba-nome">Comer</span>
+  </button>
+  <button id="aba-treino" class="aba" type="button" role="tab" aria-selected="false" data-tela="treino">
+    <span class="aba-icone" aria-hidden="true">💪</span><span class="aba-nome">Treino</span>
+  </button>
+  <button id="aba-metas" class="aba" type="button" role="tab" aria-selected="false" data-tela="metas">
+    <span class="aba-icone" aria-hidden="true">🎯</span><span class="aba-nome">Metas</span>
+  </button>
+  <button id="aba-conquistas" class="aba" type="button" role="tab" aria-selected="false" data-tela="conquistas">
+    <span class="aba-icone" aria-hidden="true">📈</span><span class="aba-nome">Progresso</span>
+  </button>
+</nav>
+
+<!-- Folha deslizante: usada por porção, alimento novo, meta nova e confirmações -->
+<div id="folha-fundo" class="folha-fundo" hidden></div>
+<div id="folha" class="folha" role="dialog" aria-modal="true" aria-labelledby="folha-titulo" hidden>
+  <div class="folha-punho" aria-hidden="true"></div>
+  <div class="folha-cabeca">
+    <h2 id="folha-titulo">—</h2>
+    <button id="folha-fechar" class="botao-icone" type="button" aria-label="Fechar">×</button>
+  </div>
+  <div id="folha-corpo" class="folha-corpo"></div>
+</div>
+
+<!-- ═══════════════════════ PRIMEIRA ABERTURA ═══════════════════════
+     Seis passos que deixam o app configurado. Sem isto a pessoa abre e
+     encontra metas de fábrica que não são dela, sem saber por onde começar. -->
+<div id="apresentacao" class="apresentacao" hidden>
+  <div class="apr-caixa" role="dialog" aria-modal="true" aria-labelledby="apr-titulo">
+
+    <div class="apr-topo">
+      <div id="apr-pontos" class="apr-pontos" aria-hidden="true"></div>
+      <button id="apr-pular" class="botao botao-fantasma botao-pequeno" type="button">pular</button>
+    </div>
+
+    <div class="apr-corpo">
+      <div id="apr-emoji" class="apr-emoji" aria-hidden="true">🍽️</div>
+      <h2 id="apr-titulo">—</h2>
+      <p id="apr-texto" class="detalhe">—</p>
+      <div id="apr-campos"></div>
+    </div>
+
+    <div class="apr-pe">
+      <button id="apr-voltar" class="botao" type="button">voltar</button>
+      <button id="apr-seguir" class="botao botao-primario" type="button">continuar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Celebração -->
+<div id="festa" class="festa" hidden>
+  <canvas id="festa-canvas" aria-hidden="true"></canvas>
+  <div class="festa-cartao" role="alertdialog" aria-labelledby="festa-titulo" aria-describedby="festa-texto">
+    <div id="festa-emoji" class="festa-emoji" aria-hidden="true">🎉</div>
+    <h2 id="festa-titulo">Parabéns!</h2>
+    <p id="festa-texto">Continue assim.</p>
+    <button id="festa-acao" class="botao botao-primario" type="button" hidden>ação</button>
+    <button id="festa-ok" class="botao botao-primario" type="button">valeu!</button>
+  </div>
+</div>
+
+<div id="avisos" class="avisos" role="status" aria-live="polite"></div>
+
+<script src="alimentos.js"></script>
+<script src="treinos.js"></script>
+<script src="nucleo.js"></script>
+<script src="fundo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

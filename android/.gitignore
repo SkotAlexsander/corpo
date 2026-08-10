@@ -1,0 +1,9 @@
+# A chave de assinatura NUNCA vai para o git.
+# Perde-la significa que a proxima versao nao instala por cima:
+# a unica saida seria desinstalar, levando junto todo o historico.
+prato.jks
+projeto/build/
+projeto/app/build/
+projeto/.gradle/
+projeto/local.properties
+projeto/app/src/main/assets/

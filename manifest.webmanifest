@@ -1,0 +1,50 @@
+{
+  "name": "Prato — alimentação e água",
+  "short_name": "Prato",
+  "description": "Anote o que você come e bebe, defina metas do dia ou da semana e veja quanto falta para bater.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "id": "/prato/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#070d18",
+  "theme_color": "#070d18",
+  "categories": ["health", "lifestyle", "food"],
+  "icons": [
+    {
+      "src": "icones/icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icones/icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icones/icone-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Registrar alimento",
+      "short_name": "Registrar",
+      "url": "./?ir=registrar",
+      "icons": [{ "src": "icones/icone-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Minhas metas",
+      "short_name": "Metas",
+      "url": "./?ir=metas",
+      "icons": [{ "src": "icones/icone-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

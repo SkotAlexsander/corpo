@@ -1,0 +1,131 @@
+═══════════════════════════════════════════════════════════════════
+  PRATO — como colocar no celular
+═══════════════════════════════════════════════════════════════════
+
+Duas coisas diferentes:
+
+  A) ABRIR no celular ............. 1 minuto, funciona já
+  B) INSTALAR na tela de início ... precisa de um passo a mais
+
+O motivo de (B) precisar de um passo extra está no fim deste arquivo.
+Não é falha do app — é uma regra de segurança do navegador.
+
+
+───────────────────────────────────────────────────────────────────
+  A) ABRIR NO CELULAR  (1 minuto)
+───────────────────────────────────────────────────────────────────
+
+  1. Deixe o computador e o celular no MESMO Wi-Fi.
+
+  2. No computador, clique duas vezes em:
+
+        ABRIR PARA O CELULAR.bat
+
+     Vai abrir uma janela preta mostrando um endereço, algo como:
+
+        http://192.168.1.62:8080
+
+  3. Digite esse endereço no navegador do celular (Chrome).
+
+  4. Pronto — o app abre e funciona: registrar comida e água, metas,
+     conquistas, os dois temas, tudo.
+
+  Enquanto a janela preta estiver aberta, o celular enxerga o app.
+  Fechou a janela, o celular perde o endereço. É só abrir de novo.
+
+
+───────────────────────────────────────────────────────────────────
+  B) INSTALAR NA TELA DE INÍCIO  (com ícone, offline e lembrete)
+───────────────────────────────────────────────────────────────────
+
+Escolha UM dos dois caminhos.
+
+
+  ▸ CAMINHO 1 — liberar o endereço no Chrome do celular
+    (só no celular, uma vez, sem instalar nada)
+
+    1. Faça os passos de (A) e anote o endereço que apareceu.
+
+    2. No Chrome do CELULAR, digite na barra de endereço:
+
+          chrome://flags
+
+    3. Busque por:  insecure origins
+
+    4. Em "Insecure origins treated as secure", troque de
+       Disabled para Enabled e escreva na caixinha o endereço
+       inteiro, exatamente como apareceu:
+
+          http://192.168.1.62:8080
+
+    5. Toque em "Relaunch" (reiniciar) no rodapé.
+
+    6. Abra o endereço de novo. No menu ⋮ do Chrome vai aparecer
+       "Instalar aplicativo" ou "Adicionar à tela inicial".
+
+    7. Instalado: abre em tela cheia, com ícone, funciona sem
+       internet, e o lembrete de água pode notificar.
+
+    Observação: o número 192.168.x.x pode mudar quando o roteador
+    reiniciar. Se mudar, repita o passo 4 com o endereço novo.
+
+
+  ▸ CAMINHO 2 — publicar num endereço https
+    (mais trabalho uma vez, zero trabalho depois)
+
+    Subir a pasta para o GitHub Pages, Netlify ou Cloudflare Pages.
+    O endereço vira https://..., o celular instala com um toque, e
+    funciona de qualquer lugar — não só dentro de casa.
+
+    É o mesmo caminho que a Vitrola e o Come-Come seguiram.
+    Peça ao Claude: "publica o Prato no GitHub Pages".
+
+
+───────────────────────────────────────────────────────────────────
+  POR QUE O PASSO A MAIS EXISTE
+───────────────────────────────────────────────────────────────────
+
+Três recursos do app dependem do que o navegador chama de
+"contexto seguro":
+
+    · instalar na tela de início
+    · funcionar sem internet (cache offline)
+    · notificação do lembrete de água
+
+O navegador só considera seguro um endereço https:// ou localhost.
+Um endereço de rede local (http://192.168...) não entra na lista —
+e o Chrome bloqueia os três, por padrão, em qualquer site.
+
+Fora esses três, TUDO funciona normalmente pelo caminho (A):
+registrar comida e água, metas do dia e da semana, conquistas,
+celebração, os dois temas, o fundo animado, exportar os dados.
+
+
+───────────────────────────────────────────────────────────────────
+  SE ALGO DER ERRADO
+───────────────────────────────────────────────────────────────────
+
+  "O Node.js nao foi encontrado"
+      Baixe em https://nodejs.org (versão LTS), instale e rode o
+      .bat de novo.
+
+  "A porta 8080 ja esta ocupada"
+      Arraste o arquivo do app para outra porta: abra a janela preta
+      e digite    node servir.js 8081
+      Depois use o endereço com :8081 no fim.
+
+  O celular não abre o endereço
+      · Confira que os dois estão no mesmo Wi-Fi (não no 4G).
+      · O Firewall do Windows pode ter perguntado se libera o Node —
+        se você clicou em "Cancelar", rode o .bat de novo e permita.
+      · Se a janela preta mostrou mais de um endereço, tente o outro.
+
+  Instalei e quero atualizar depois
+      O app guarda uma cópia de si mesmo para funcionar offline.
+      Para receber uma versão nova, desinstale e instale de novo —
+      ou peça ao Claude para subir a versão do arquivo sw.js.
+
+  Quero levar meus dados para outro aparelho
+      Na aba Metas → "exportar meus dados" gera um arquivo. No outro
+      aparelho, "importar". Os dados ficam só no aparelho: não há
+      nuvem, não há conta, nada é enviado para lugar nenhum.

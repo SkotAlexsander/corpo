@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- windowBackground no mesmo escuro do CSS: sem isto a tela pisca
+         branco entre o lancamento e o primeiro quadro da pagina. -->
+    <style name="TemaPrato" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">#FF070D18</item>
+        <item name="android:navigationBarColor">#FF070D18</item>
+        <item name="android:statusBarColor">#FF070D18</item>
+    </style>
+</resources>

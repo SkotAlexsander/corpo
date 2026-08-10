@@ -1,0 +1,70 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace "io.github.skotalexsander.prato"
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "io.github.skotalexsander.prato"
+        minSdk 21
+        targetSdk 36
+
+        // Mesmo pacote e MESMA CHAVE desde o primeiro APK: cada novo instala
+        // POR CIMA do anterior, como atualizacao, sem apagar o historico
+        // guardado no localStorage. O versionCode tem de subir sempre — com
+        // numero igual ou menor o Android recusa a instalacao.
+        versionCode 4
+        versionName "1.4.0"
+    }
+
+    signingConfigs {
+        release {
+            storeFile file(System.getenv("PRATO_KEYSTORE") ?: "nao-definido.jks")
+            storePassword System.getenv("PRATO_SENHA")
+            keyAlias "prato"
+            keyPassword System.getenv("PRATO_SENHA")
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+/*
+ * A partir do Kotlin 1.8 os artefatos `kotlin-stdlib-jdk7` e `-jdk8` foram
+ * FUNDIDOS dentro do `kotlin-stdlib`. O zxing-android-embedded ainda pede os
+ * dois separados (1.6.21) enquanto o appcompat traz o principal (1.8.22) —
+ * e o build morre com centenas de "Duplicate class kotlin.io.path...".
+ *
+ * Excluir os dois antigos e fixar o principal resolve na raiz. Sem isto o
+ * erro parece problema do leitor de codigo de barras, e nao e: e resolucao
+ * de dependencia.
+ */
+configurations.all {
+    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
+    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
+    resolutionStrategy {
+        force 'org.jetbrains.kotlin:kotlin-stdlib:1.8.22'
+    }
+}
+
+dependencies {
+    // WebViewAssetLoader: serve os arquivos do pacote numa origem https,
+    // que e o que destrava service worker e localStorage no WebView.
+    implementation 'androidx.webkit:webkit:1.12.1'
+
+    // Leitor de codigo de barras. ZXing puro em Java: NAO depende do Google
+    // Play Services, entao funciona em aparelho sem servicos Google e nao
+    // arrasta 10 MB de ML Kit.
+    implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+}

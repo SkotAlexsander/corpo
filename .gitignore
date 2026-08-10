@@ -1,0 +1,41 @@
+# ==========================================================================
+#  O QUE NUNCA VAI PARA O REPOSITÓRIO
+# ==========================================================================
+
+# A CHAVE DE ASSINATURA DO APK. Isto é o item mais sério deste arquivo.
+# Quem tem a chave consegue assinar um APK que o Android aceita como
+# atualização do Prato — e instala por cima do que está no seu celular.
+# Não vai para repositório nenhum, nem privado. Guarde-a fora do projeto,
+# com backup: perder a chave significa não conseguir mais atualizar o app
+# (o Android recusa uma versão assinada por outra chave).
+*.jks
+*.keystore
+
+# Caminho do SDK do Android — é da máquina, não do projeto
+android/projeto/local.properties
+
+# ==========================================================================
+#  O QUE É GERADO E SE REFAZ COM UM COMANDO
+# ==========================================================================
+
+# 25 MB de build do Android. Sai de `montar_apk.py`.
+android/projeto/app/build/
+android/projeto/build/
+android/projeto/.gradle/
+android/projeto/captures/
+android/projeto/.idea/
+*.apk
+*.aab
+
+# Capturas que os testes tiram a cada rodada (4 MB). As capturas do README,
+# em capturas/, NÃO estão aqui de propósito: elas são conteúdo.
+testes/capturas/
+
+# ==========================================================================
+#  RUÍDO DE SISTEMA
+# ==========================================================================
+node_modules/
+.env
+Thumbs.db
+desktop.ini
+.DS_Store

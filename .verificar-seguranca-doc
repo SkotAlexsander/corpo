@@ -1,0 +1,41 @@
+DECLARAÇÃO DE DOCUMENTAÇÃO DE PADRÕES DE ATAQUE
+================================================
+
+Projeto: Prato (app de alimentação, água e treino)
+Decidido em: 2026-08-08
+
+Este projeto NÃO faz pagamento, NÃO assina transação e NÃO acessa carteira.
+Ele não faz uma única requisição externa: não há `fetch` para fora do próprio
+domínio em nenhum arquivo.
+
+O que dispara o alerta é UM arquivo de documentação — `MELHORIAS.md` — que
+registra por que três skills de treino do ecossistema foram REPROVADAS na
+auditoria de 08/08/2026. Uma delas (`flympe/skills@workout-generator`) manda o
+agente assinar uma transação em Solana e pagar 0,01 USDC. Descrever esse
+comportamento para que ele não se repita é justamente o oposto de executá-lo.
+
+VERIFICAÇÃO FEITA À MÃO antes desta declaração:
+
+  [PAG-001] MELHORIAS.md linha 23 — a frase "Manda o agente assinar uma
+            transação em Solana" está dentro de uma TABELA DE VEREDITOS, na
+            coluna que explica por que a skill foi recusada. É relato, não
+            instrução.
+
+  [PAG-002] MELHORIAS.md — "0,01 USDC" e "Open Food Facts é uma chamada de
+            rede" aparecem no mesmo contexto: o primeiro no relato acima, o
+            segundo na análise de por que o código de barras exigiria abrir
+            mão da promessa de "nada sai do aparelho".
+
+Confirmado por varredura do código executável, separadamente:
+
+  $ grep -rn "fetch\|XMLHttpRequest\|WebSocket" *.js
+    → só `fetch` do próprio service worker, para arquivos do próprio domínio.
+
+CONSEQUÊNCIA DESTA DECLARAÇÃO
+  Os achados PAG-* deste projeto são rebaixados a INFO, e um aviso DOC-001
+  permanece visível em toda varredura — a supressão nunca fica silenciosa.
+
+REVALIDAR SE
+  - o app passar a fazer qualquer requisição externa;
+  - entrar integração com API paga, gateway ou carteira;
+  - `MELHORIAS.md` deixar de ser documentação e virar instrução executável.
