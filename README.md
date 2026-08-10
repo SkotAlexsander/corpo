@@ -4,6 +4,9 @@ App para anotar o que você come e bebe, montar o treino do mês e ver quanto
 falta para bater cada meta. HTML, CSS e JavaScript puros: sem framework, sem
 build, sem servidor. Abre offline e instala na tela de início do celular.
 
+**▶ [Abrir o app](https://skotalexsander.github.io/prato/)** — abre no
+navegador e, pelo menu, instala na tela de início.
+
 <p align="center">
   <img src="capturas/hoje-390.png" width="235" alt="Tela Hoje">
   <img src="capturas/treino.png" width="235" alt="Ficha de treino">
@@ -152,3 +155,24 @@ Ditos na cara, porque descobrir depois é pior:
 Nada sai do aparelho. Sem conta, sem servidor, sem analytics, sem rede — o app
 não faz uma única requisição externa. O que você escreve fica no
 `localStorage` do seu navegador e só.
+
+---
+
+## A chave de assinatura (leia se for gerar APK)
+
+Ela **não está neste repositório** e não deve entrar. Mora em
+`Documentos\chaves-prato\prato.jks` — ou onde a variável `PRATO_CHAVE`
+apontar — e a senha vem de `PRATO_SENHA`:
+
+```bat
+set PRATO_SENHA=a-senha-da-chave
+python android\montar_apk.py
+```
+
+**Por que fora:** quem tem a chave e a senha consegue assinar um APK que o
+Android instala **por cima** do Prato de quem já usa, como se fosse uma
+atualização legítima.
+
+**Faça backup dela.** Perder a chave significa nunca mais conseguir atualizar
+o app instalado: o Android recusa uma versão assinada por outra chave, e a
+única saída passa a ser desinstalar — perdendo o histórico do aparelho.
