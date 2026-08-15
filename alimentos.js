@@ -1,4 +1,4 @@
-/* Prato — tabela de alimentos embutida
+/* Corpo — tabela de alimentos embutida
  *
  * Valores APROXIMADOS por 100 g (ou 100 ml, quando `ml: true`), compilados de
  * referências públicas de composição de alimentos (TACO/IBGE, USDA e rótulos

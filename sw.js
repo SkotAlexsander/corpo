@@ -1,4 +1,4 @@
-/* Prato — service worker
+/* Corpo — service worker
  *
  * ╔══════════════════════════════════════════════════════════════════════╗
  * ║  MEXEU EM QUALQUER ARQUIVO DA LISTA `ARQUIVOS` ABAIXO                ║
@@ -13,7 +13,7 @@
  */
 'use strict';
 
-var VERSAO = 'prato-v1.4.0';
+var VERSAO = 'corpo-v1.5.0';
 
 var ARQUIVOS = [
   './',
@@ -113,7 +113,7 @@ self.addEventListener('message', function (evento) {
     ];
   }
 
-  evento.waitUntil(self.registration.showNotification(dados.titulo || 'Prato', opcoes));
+  evento.waitUntil(self.registration.showNotification(dados.titulo || 'Corpo', opcoes));
 });
 
 // ─── Clique na notificação: traz o app para a frente ───────────────────

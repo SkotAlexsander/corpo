@@ -1,4 +1,4 @@
-/* Prato — biblioteca de treino
+/* Corpo — biblioteca de treino
  *
  * Exercícios e modelos de divisão (ABC, PPL, superior/inferior…) com os
  * nomes que se usa em academia no Brasil. É dado, não lógica: quem monta

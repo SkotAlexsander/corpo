@@ -1,4 +1,4 @@
-/* Prato — aplicação
+/* Corpo — aplicação
  *
  * Camada de interface: estado, telas, eventos. Nenhuma conta acontece
  * aqui — quem calcula é o `nucleo.js`. Se você precisou somar alguma
@@ -1950,7 +1950,7 @@
   function abrirAjusteDeRede() {
     abrirFolha('Ligar o leitor de código de barras', function (corpo) {
       corpo.appendChild(el('p', 'detalhe',
-        'Hoje o Prato não faz uma única requisição para fora do aparelho. Ligar o leitor muda isso.'));
+        'Hoje o Corpo não faz uma única requisição para fora do aparelho. Ligar o leitor muda isso.'));
 
       var caixa = el('div', 'linha-simples');
       caixa.style.marginTop = '14px';
@@ -2011,7 +2011,7 @@
       enfileirarFesta({
         emoji: '🔋',
         titulo: 'Uma permissão a mais',
-        texto: 'O Android pode matar o Prato para poupar bateria — e aí o lembrete não chega. ' +
+        texto: 'O Android pode matar o Corpo para poupar bateria — e aí o lembrete não chega. ' +
                'Liberar leva um toque, e é o que faz o aviso funcionar de verdade.',
         acao: { rotulo: 'liberar agora', fn: function () { try { p.pedirBateria(); } catch (e) {} } }
       });
@@ -3331,7 +3331,7 @@
     if (!p) return false;
     try {
       if (!alvo || !texto) { p.cancelar(chave); return true; }
-      p.agendar(chave, alvo, 'Prato', texto, canal);
+      p.agendar(chave, alvo, 'Corpo', texto, canal);
       return true;
     } catch (e) {
       console.warn('Não consegui agendar pelo Android.', e);
@@ -3366,7 +3366,7 @@
       if (plano.length > 1) {
         texto += '  (copo ' + (i + 1) + ' de ' + plano.length + ' até ' + plano[plano.length - 1].hora + ')';
       }
-      try { p.agendarGole(chave, g.ms, 'Prato', texto, 'agua', Math.round(g.ml)); }
+      try { p.agendarGole(chave, g.ms, 'Corpo', texto, 'agua', Math.round(g.ml)); }
       catch (e) { console.warn('Não consegui agendar o copo ' + i, e); }
     }
   }
@@ -3446,7 +3446,7 @@
     if (p) {
       try {
         if (!p.podeNotificar()) { avisar(texto); return Promise.resolve(false); }
-        p.notificarAgora('Prato', texto, marca && marca.indexOf('treino') !== -1 ? 'treino' : 'agua');
+        p.notificarAgora('Corpo', texto, marca && marca.indexOf('treino') !== -1 ? 'treino' : 'agua');
         return Promise.resolve(true);
       } catch (e) {
         console.warn('Ponte nativa falhou; caindo no aviso interno.', e);
@@ -3472,9 +3472,9 @@
 
     return registroDoWorker().then(function (reg) {
       if (reg && reg.showNotification) {
-        return reg.showNotification('Prato', opcoes).then(function () { return true; });
+        return reg.showNotification('Corpo', opcoes).then(function () { return true; });
       }
-      var n = new Notification('Prato', opcoes);
+      var n = new Notification('Corpo', opcoes);
       n.onclick = function () { window.focus(); n.close(); };
       return true;
     }).catch(function (e) {
@@ -3657,7 +3657,7 @@
         reagendarLembreteTreino();
         avisar('Dados importados.', 'bom');
       } catch (e) {
-        avisar('Arquivo inválido — não é um backup do Prato.', 'ruim');
+        avisar('Arquivo inválido — não é um backup do Corpo.', 'ruim');
         console.error(e);
       }
     };
@@ -4313,7 +4313,7 @@
 
   var PASSOS = [
     {
-      emoji: '👋', titulo: 'Oi! Eu sou o Prato',
+      emoji: '👋', titulo: 'Oi! Eu sou o Corpo',
       texto: 'Vou te ajudar a organizar o que você come, quanto bebe e como treina. ' +
              'São seis perguntas rápidas e o app fica do seu jeito. Dá para pular e ajustar depois.',
       campos: function (caixa) {

@@ -1,4 +1,4 @@
-/* Prato — núcleo de cálculo
+/* Corpo — núcleo de cálculo
  *
  * Tudo que é CONTA mora aqui: datas, porções, totais, metas, garrafas,
  * sequência, conquistas e o horário do próximo lembrete. Nenhuma linha
@@ -641,7 +641,7 @@
     { id: 'semana-completa',   emoji: '✅', nome: 'Semana completa', desc: 'Fez todos os treinos previstos de uma semana', marco: true },
     { id: 'dez-treinos',       emoji: '🔟', nome: 'Dez treinos',     desc: '10 treinos concluídos', marco: true },
     { id: 'cinquenta-treinos', emoji: '🥇', nome: 'Cinquenta',       desc: '50 treinos concluídos', marco: true },
-    { id: 'corpo-e-prato',     emoji: '🤝', nome: 'Corpo e prato',   desc: 'No mesmo dia: bateu a meta de água E treinou', marco: true }
+    { id: 'corpo-e-prato',     emoji: '🤝', nome: 'Corpo inteiro',   desc: 'No mesmo dia: bateu a meta de água E treinou', marco: true }
   ];
 
   /**

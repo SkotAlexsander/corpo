@@ -1,10 +1,10 @@
-# Prato — alimentação e água
+# Corpo — comida, água e treino
 
 App para anotar o que você come e bebe, montar o treino do mês e ver quanto
 falta para bater cada meta. HTML, CSS e JavaScript puros: sem framework, sem
 build, sem servidor. Abre offline e instala na tela de início do celular.
 
-**▶ [Abrir o app](https://skotalexsander.github.io/prato/)** — abre no
+**▶ [Abrir o app](https://skotalexsander.github.io/corpo/)** — abre no
 navegador e, pelo menu, instala na tela de início.
 
 <p align="center">
@@ -131,7 +131,7 @@ Ditos na cara, porque descobrir depois é pior:
 
 - **O lembrete com o app fechado é melhor esforço.** A página agenda o aviso e
   reconfere a cada 30 minutos e sempre que você volta ao app. Se o celular
-  passar dias sem abrir o Prato, o sistema pode suspender o agendamento. Só um
+  passar dias sem abrir o Corpo, o sistema pode suspender o agendamento. Só um
   app nativo (APK) garante 100%.
 - **Os valores nutricionais são aproximados.** Vieram de referências públicas
   de composição (TACO/IBGE, USDA e rótulos médios). Marca, corte e ponto de
@@ -170,9 +170,30 @@ python android\montar_apk.py
 ```
 
 **Por que fora:** quem tem a chave e a senha consegue assinar um APK que o
-Android instala **por cima** do Prato de quem já usa, como se fosse uma
+Android instala **por cima** do Corpo de quem já usa, como se fosse uma
 atualização legítima.
 
 **Faça backup dela.** Perder a chave significa nunca mais conseguir atualizar
 o app instalado: o Android recusa uma versão assinada por outra chave, e a
 única saída passa a ser desinstalar — perdendo o histórico do aparelho.
+
+---
+
+## O nome mudou: era "Prato"
+
+O app faz comida, água **e** treino, e "prato" só dizia a primeira parte. Passou a ser
+**Corpo**, que é o que os três módulos têm em comum — entra, sai, e se mantém.
+
+O que **não** mudou, de propósito:
+
+| | Por quê |
+|---|---|
+| A chave do disco (`prato:estado`) | Trocar apagaria os dados de quem já usa: o registro antigo ficaria órfão sob a chave velha. Todos os apps deste domínio dividem a mesma origem, então o dado sobreviveu à mudança de endereço. |
+| A palavra "prato" na tabela de alimentos | Lá ela é **comida**: "Queijo prato", "Prato feito", e a medida caseira *um prato de macarrão*. |
+| O `id` da conquista `corpo-e-prato` | Já está gravado no disco de quem a ganhou. Só o nome visível mudou, para "Corpo inteiro". |
+| O pacote Java `io.github.skotalexsander.prato` | Renomear pacote Java atravessa 7 arquivos, o manifesto e dois `build.gradle`, e a única forma de verificar é compilando o APK. Não vale o risco por um identificador que ninguém vê. **O rótulo na tela inicial do celular já diz "Corpo".** |
+
+⚠️ **O APK precisa ser remontado** para carregar o nome novo — o que está na Área de
+Trabalho ainda é o anterior. E o endereço antigo (`/prato/`) deixou de existir: quem tinha
+o app instalado na tela de início precisa instalar de novo a partir do endereço acima. Os
+dados continuam lá.

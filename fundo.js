@@ -1,4 +1,4 @@
-/* Prato — fundo vivo
+/* Corpo — fundo vivo
  *
  * A tela é um copo. O nível que sobe atrás do conteúdo É o seu progresso
  * de água do dia — o fundo não é enfeite solto, é a informação de novo,
