@@ -1,11 +1,72 @@
 # Corpo — comida, água e treino
 
-App para anotar o que você come e bebe, montar o treino do mês e ver quanto
-falta para bater cada meta. HTML, CSS e JavaScript puros: sem framework, sem
-build, sem servidor. Abre offline e instala na tela de início do celular.
+App para anotar o que você come e bebe, montar o treino do mês e ver quanto falta para cada meta. HTML, CSS e JavaScript puros, abre offline e instala na tela de início do celular.
 
-**▶ [Abrir o app](https://skotalexsander.github.io/corpo/)** — abre no
-navegador e, pelo menu, instala na tela de início.
+**Estado:** parado (desde ago/2026) · última mudança no código: 10/08/2026 (versão 1.4; em 15/08/2026 o app trocou de nome, de Prato para Corpo)
+
+**▶ [Abrir o app](https://skotalexsander.github.io/corpo/)**: abre no navegador e, pelo menu, instala na tela de início.
+
+## Prints
+
+| Computador (1440×900) | Celular (400 px) |
+|---|---|
+| ![A tela Hoje no computador: água em garrafas, plano de goles, anel de calorias e macros](docs/prints/desktop.webp) | ![A tela Hoje no celular](docs/prints/celular.webp) |
+
+<sub>Tirados em 27/11/2026 do app servido localmente, no Chromium, depois de pular a apresentação (por isso os valores estão zerados). As capturas de agosto, com dados, estão em `capturas/` e mais abaixo.</sub>
+
+## O que tem pronto
+
+- Água em garrafas e plano de goles, com desfazer.
+- 165 alimentos brasileiros embutidos, busca sem acento, medidas caseiras e alimentos próprios.
+- Metas do dia ou da semana, inclusive metas criadas pela pessoa.
+- Treino do mês: 9 modelos de divisão, 87 exercícios, ficha com a carga da última vez, cronômetro e calendário de adesão.
+- Editar um item já registrado (`abrirEditarItem` em `app.js`).
+- Lembretes e notificações com o nome da pessoa, 26 conquistas, tema claro e escuro.
+- Exportar e importar os dados em JSON; nada sai do aparelho.
+- Casca Android (Java) com alarme nativo, em `android/`.
+- `node testes/testar.js`: 344 verificações passaram, 0 falharam, em 27/11/2026.
+- Publicado no GitHub Pages (respondeu 200 em 27/11/2026). Não há APK nas Releases.
+
+## Onde parou e próximo passo
+
+A última rodada foi a troca de nome (Prato → Corpo, 15/08/2026). O próprio README avisa que **o APK precisa ser remontado** para levar o nome novo, e esse APK nunca foi publicado. As ideias seguintes estão em [`MELHORIAS.md`](MELHORIAS.md), ordenadas por esforço; o diagnóstico de lá é que o app captura bem e devolve pouco.
+
+Próximo passo concreto:
+
+1. Remontar o APK com o nome Corpo (`python android/montar_apk.py`, com a chave fora do repo) e publicar nas Releases.
+2. Fazer o item A1 do `MELHORIAS.md`: a tela de relatório da semana e do mês (médias, dias batidos, evolução de peso e carga).
+
+## Como rodar
+
+```bash
+node ferramentas/servir.js    # http://localhost:8080 (libera service worker e notificação)
+node testes/testar.js         # verificações do núcleo, Node puro, ~2 s
+node testes/navegador.js      # bancada em Chromium real (precisa de Playwright)
+```
+
+Abrir o `index.html` com duplo clique também funciona, mas sem cache offline e sem notificação. Para instalar no celular, veja [`ferramentas/instrucoes-celular.txt`](ferramentas/instrucoes-celular.txt).
+
+## Stack e estrutura
+
+HTML, CSS e JavaScript puros, PWA com service worker. Casca Android em Java.
+
+```
+index.html      a casca
+alimentos.js    tabela nutricional
+treinos.js      exercícios e modelos de divisão
+nucleo.js       toda conta, sem DOM (é o que os testes cobrem)
+fundo.js        fundo animado e confete
+app.js          estado, telas e eventos
+style.css       dois temas por tokens
+sw.js           cache offline e notificação (suba o VERSAO ao publicar)
+android/        casca Android
+ferramentas/    servidor local, ícones, empacotar
+testes/         núcleo e navegador
+capturas/       capturas de agosto
+docs/prints/    os prints deste README
+```
+
+---
 
 <p align="center">
   <img src="capturas/hoje-390.png" width="235" alt="Tela Hoje">
@@ -34,25 +95,6 @@ navegador e, pelo menu, instala na tela de início.
 | **Conquistas** | 26 medalhas — de comida e de treino — e sequência de dias. Bater a meta dá parabéns; fechar todas abre a celebração com confete. |
 | **Dois temas** | Escuro e claro, ambos completos. O fundo animado é o seu nível de água do dia — sobe conforme você bebe. |
 | **Seus dados** | Ficam só no aparelho. Exportar e importar JSON a qualquer momento. |
-
----
-
-## Rodar
-
-**No computador** — abra `index.html` no navegador. Funciona, mas sem service
-worker (o navegador não registra worker em `file://`), então sem cache offline
-e sem notificação.
-
-**Servindo (recomendado)** — libera tudo:
-
-```bash
-node ferramentas/servir.js          # http://localhost:8080
-```
-
-**No celular** — veja `COMO INSTALAR NO CELULAR.txt`. Resumo: o app abre por
-Wi-Fi na hora, mas **instalar na tela de início, funcionar offline e notificar
-exigem contexto seguro** (HTTPS ou `localhost`); em endereço `http://192.168…`
-o navegador bloqueia esses três por padrão. O arquivo explica os dois caminhos.
 
 ---
 
@@ -93,7 +135,7 @@ sw.js           cache offline + notificação (o Android exige o worker)
 
 A regra que sustenta o resto: **`nucleo.js` recebe dado e devolve dado.** Se uma
 função precisou de `document`, ela está no arquivo errado. É essa separação que
-deixa a bancada rodar 275 verificações de conta sem abrir navegador — e reprovar
+deixa a bancada rodar 344 verificações de conta sem abrir navegador — e reprovar
 de verdade quando a conta erra.
 
 ---
@@ -101,7 +143,7 @@ de verdade quando a conta erra.
 ## Testes
 
 ```bash
-node testes/testar.js        # 275 verificações do núcleo, ~2 s
+node testes/testar.js        # 344 verificações do núcleo, ~2 s
 node testes/navegador.js     # 106 verificações em Chromium real, ~60 s
 node testes/navegador.js --ver   # com a janela aberta, para assistir
 ```
@@ -142,9 +184,9 @@ Ditos na cara, porque descobrir depois é pior:
   sustentar, mas ele não substitui nutricionista.
 - **Os dados vivem no navegador do aparelho.** Limpar os dados do site apaga o
   histórico. Exporte de vez em quando — o botão está em Metas.
-- **Não dá para editar um item já registrado**, só apagar e lançar de novo.
-- **O treino não tem cronômetro de descanso** nem histórico de carga em gráfico
-  — a carga anterior aparece na ficha, mas a evolução no tempo ainda não.
+- **Histórico de carga em gráfico:** NÃO FOI POSSÍVEL VALIDAR no código se a
+  evolução no tempo já aparece (o `MELHORIAS.md` diz que sim; a revisão de
+  27/11/2026 não achou a tela).
 - **A folha deslizante não prende o `Tab`.** Fecha no Esc e no toque fora, mas
   a navegação por teclado consegue sair dela por trás.
 
@@ -160,9 +202,9 @@ não faz uma única requisição externa. O que você escreve fica no
 
 ## A chave de assinatura (leia se for gerar APK)
 
-Ela **não está neste repositório** e não deve entrar. Mora em
-`Documentos\chaves-prato\prato.jks` — ou onde a variável `PRATO_CHAVE`
-apontar — e a senha vem de `PRATO_SENHA`:
+Ela **não está neste repositório** e não deve entrar. Fica fora do
+repositório, no caminho que a variável `PRATO_CHAVE` apontar, e a senha vem
+de `PRATO_SENHA`:
 
 ```bat
 set PRATO_SENHA=a-senha-da-chave
@@ -193,7 +235,7 @@ O que **não** mudou, de propósito:
 | O `id` da conquista `corpo-e-prato` | Já está gravado no disco de quem a ganhou. Só o nome visível mudou, para "Corpo inteiro". |
 | O pacote Java `io.github.skotalexsander.prato` | Renomear pacote Java atravessa 7 arquivos, o manifesto e dois `build.gradle`, e a única forma de verificar é compilando o APK. Não vale o risco por um identificador que ninguém vê. **O rótulo na tela inicial do celular já diz "Corpo".** |
 
-⚠️ **O APK precisa ser remontado** para carregar o nome novo — o que está na Área de
-Trabalho ainda é o anterior. E o endereço antigo (`/prato/`) deixou de existir: quem tinha
+⚠️ **O APK precisa ser remontado** para carregar o nome novo — nenhum APK com o nome
+novo foi gerado nem publicado. E o endereço antigo (`/prato/`) deixou de existir: quem tinha
 o app instalado na tela de início precisa instalar de novo a partir do endereço acima. Os
 dados continuam lá.
